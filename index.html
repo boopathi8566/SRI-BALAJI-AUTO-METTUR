@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sri Balaji Autos</title>
+
+  <!-- Google Fonts: Anton & Barlow Condensed -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:ital,wght@1,700;1,800;1,900&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Full-screen Canvas for Smooth Scrolling Video Sequence -->
+  <canvas id="sequence-canvas"></canvas>
+
+  <!-- Centered Scroll Down Hint on Opening Clouds Scene -->
+  <div id="scroll-hint" class="scroll-hint">
+    <span class="scroll-hint-text">Scroll down</span>
+    <svg class="scroll-hint-chevron" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M6 9L12 15L18 9" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+    </svg>
+  </div>
+
+  <!-- Fixed Text Overlay on top of canvas -->
+  <div id="hero-overlay">
+    <!-- Top Title: Huge, Condensed Italic, Glossy Yellow Gradient with Sun Glow -->
+    <div id="hero-title-container">
+      <div id="hero-sun-glow" class="hero-title-sun-glow"></div>
+      <h1 id="hero-title">SRI BALAJI AUTOS</h1>
+    </div>
+
+    <!-- Soft Dark Gradient Scrim behind Bottom-Right Block -->
+    <div id="hero-bottom-right-scrim" class="bottom-right-scrim"></div>
+
+    <!-- Bottom-Right Destination & Departure Block (Clear of truck and statue) -->
+    <div id="hero-bottom-right" class="hero-bottom-right-block">
+      <!-- Destination Headline -->
+      <div class="dest-headline">
+        <span class="dest-line-white">THE JOURNEY</span>
+        <span class="dest-line-white">STARTS FROM</span>
+        <span class="dest-line-yellow">METTUR</span>
+      </div>
+
+      <!-- Slanted Yellow Accent Stroke Above Clock Line -->
+      <svg class="stroke-top" viewBox="0 0 240 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 2C70 7 170 8 240 1C180 7 100 2 0 2Z" fill="url(#yellow-grad-top)" />
+        <defs>
+          <linearGradient id="yellow-grad-top" x1="0" y1="0" x2="240" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F6CE0B" />
+            <stop offset="30%" stop-color="#F5A813" />
+            <stop offset="100%" stop-color="#F6CE0B" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Departure Row: Inline Yellow Clock SVG + AT 6:00 AM -->
+      <div class="departure-row">
+        <svg class="clock-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="20" r="17" stroke="#F6CE0B" stroke-width="3.5" fill="rgba(0, 0, 0, 0.75)" />
+          <!-- Hour hand pointing to 6 (down) -->
+          <line x1="20" y1="20" x2="20" y2="30.5" stroke="#F6CE0B" stroke-width="3.5" stroke-linecap="round" />
+          <!-- Minute hand pointing to 12 (up) -->
+          <line x1="20" y1="20" x2="20" y2="9.5" stroke="#F6CE0B" stroke-width="2.8" stroke-linecap="round" />
+          <!-- Center pivot point -->
+          <circle cx="20" cy="20" r="2.6" fill="#F6CE0B" />
+        </svg>
+        <span class="departure-text">AT <strong class="departure-time-gold">6:00 AM</strong></span>
+      </div>
+
+      <!-- Slanted Yellow Accent Swoosh Below Clock Line -->
+      <svg class="stroke-bot" viewBox="0 0 280 14" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 1.5C95 11 195 12 280 3C195 9.5 105 3 0 1.5Z" fill="url(#yellow-grad-bot)" />
+        <defs>
+          <linearGradient id="yellow-grad-bot" x1="0" y1="0" x2="280" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#F6CE0B" />
+            <stop offset="25%" stop-color="#F5A813" />
+            <stop offset="100%" stop-color="#F6CE0B" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <!-- Tagline with Thin Yellow Underline -->
+      <div id="hero-tagline-container" class="tagline-container">
+        <p class="tagline-text">Reliable Rides. &nbsp;Trusted Service.</p>
+        <div class="tagline-underline"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 2: Bridge Text Overlay Layer (Frames 112 to 180) -->
+  <div id="bridge-overlay" class="bridge-overlay">
+    <!-- TEXT 1: Bridge Travel with Truck (Frames 112 to 150) -->
+    <!-- ON TIME: Left of truck front, right-aligned, parallel to truck body -->
+    <div id="bridge-ontime-block" class="bridge-ontime-block">
+      <div class="bridge-label-title">ON TIME</div>
+      <svg class="bridge-stroke-gold" viewBox="0 0 220 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 1C70 7 150 7 220 2C150 3 70 6 0 1Z" fill="url(#bridge-gold-stroke-grad)" />
+        <defs>
+          <linearGradient id="bridge-gold-stroke-grad" x1="0" y1="0" x2="220" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#FFE45C" />
+            <stop offset="50%" stop-color="#F5B800" />
+            <stop offset="100%" stop-color="#E8930C" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </div>
+
+    <!-- DAILY DUTY: Right of truck back, left-aligned, parallel to truck body -->
+    <div id="bridge-dailyduty-block" class="bridge-dailyduty-block">
+      <div class="bridge-label-title">DAILY DUTY</div>
+      <svg class="bridge-stroke-gold" viewBox="0 0 220 8" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M0 1C70 7 150 7 220 2C150 3 70 6 0 1Z" fill="url(#bridge-gold-stroke-grad)" />
+      </svg>
+    </div>
+
+    <!-- TEXT 2: Experience & Trust (Camera rises over river: Frames 150 to 180) -->
+    <!-- Soft Dark Gradient Scrim behind Experience Block -->
+    <div id="bridge-scrim" class="bridge-left-scrim"></div>
+
+    <div id="bridge-experience-block" class="bridge-experience-block">
+      <!-- Big counting number: 25 in yellow gradient -->
+      <div id="bridge-exp-number" class="bridge-exp-number">0</div>
+      <!-- Subtitle: YEARS OF EXPERIENCE in white (split into two lines) -->
+      <div class="bridge-exp-label">
+        <span class="bridge-exp-line">YEARS OF</span>
+        <span class="bridge-exp-line">EXPERIENCE</span>
+      </div>
+      <!-- Tagline with thin yellow underline -->
+      <div class="bridge-exp-tagline-wrap">
+        <p class="bridge-exp-tagline">WELL TRUSTED.</p>
+        <div class="bridge-exp-underline"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 3: Mecheri Text Overlay Layer (Frames 190 to 256) -->
+  <div id="mecheri-overlay" class="mecheri-overlay">
+    <!-- Soft Dark Gradient Scrim behind Mecheri Left Block -->
+    <div id="mecheri-scrim" class="mecheri-left-scrim"></div>
+
+    <div id="mecheri-block" class="mecheri-block">
+      <!-- Status Label: "ON THE WAY" (190-225) -> "REACHES MECHERI" (226+) -->
+      <div id="mecheri-status" class="mecheri-status-label">ON THE WAY</div>
+
+      <!-- Time Row: Inline Yellow Clock SVG + Big Counting Gold Time -->
+      <div class="mecheri-time-row">
+        <svg class="mecheri-clock-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="20" cy="20" r="17" stroke="#F6CE0B" stroke-width="3.5" fill="rgba(0, 0, 0, 0.75)" />
+          <line x1="20" y1="20" x2="20" y2="30.5" stroke="#F6CE0B" stroke-width="3.5" stroke-linecap="round" />
+          <line x1="20" y1="20" x2="20" y2="9.5" stroke="#F6CE0B" stroke-width="2.8" stroke-linecap="round" />
+          <circle cx="20" cy="20" r="2.6" fill="#F6CE0B" />
+        </svg>
+        <span id="mecheri-time" class="mecheri-time-text">6:00 AM</span>
+      </div>
+
+      <!-- Goods Handed Over Row (Frames 240 to 248) -->
+      <div id="mecheri-goods-row" class="mecheri-goods-row">
+        <div class="mecheri-goods-content">
+          <svg class="mecheri-check-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" fill="rgba(245, 184, 0, 0.2)" stroke="#F5B800" stroke-width="2.2" />
+            <path d="M7 12.5L10.5 16L17 8.5" stroke="#F5B800" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          <span class="mecheri-goods-text">ALL GOODS HANDED OVER</span>
+        </div>
+        <div class="mecheri-underline"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Section 4: Our Services & Contact Overlay Layer (Frames 258 to 299) -->
+  <!-- Fixed Sunrise Window: Bottom edge cut at roof line (var(--sunrise-cut)) -->
+  <div id="services-sunrise-window" class="services-sunrise-window">
+    <!-- Golden Sun Radial Glow -->
+    <div id="services-sun-glow" class="services-sun-glow"></div>
+
+    <!-- Massive Title Wrapping Container -->
+    <div id="services-title-wrap" class="services-title-wrap">
+      <h2 id="services-title" class="services-title">
+        <span class="services-title-word">OUR</span>
+        <span class="services-title-word">SERVICES</span>
+      </h2>
+    </div>
+  </div>
+
+  <!-- Bottom Section: Service Cards & Contact CTA -->
+  <div id="services-bottom-overlay" class="services-bottom-overlay">
+    <!-- Two Service Cards at the bottom -->
+    <div id="services-cards-grid" class="services-cards-grid">
+      <div class="service-card">
+        <div class="service-card-header">
+          <svg class="service-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M1 3H15V16H1V3Z" stroke="#F5B800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M15 8H19L22 11V16H15V8Z" stroke="#F5B800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="5.5" cy="18.5" r="2.5" stroke="#F5B800" stroke-width="2"/>
+            <circle cx="17.5" cy="18.5" r="2.5" stroke="#F5B800" stroke-width="2"/>
+          </svg>
+          <span class="service-badge">WELL KNOWN IN METTUR</span>
+        </div>
+        <h3 class="service-card-title">GOODS TRANSPORT</h3>
+        <p class="service-card-desc">Reliable commercial logistics & produce transport from Mettur to Mecheri & surrounding regions.</p>
+      </div>
+
+      <div class="service-card">
+        <div class="service-card-header">
+          <svg class="service-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M5 17H19M5 17A2 2 0 013 15V9A2 2 0 015 7H19A2 2 0 0121 9V15A2 2 0 0119 17M5 17L4 19M19 17L20 19" stroke="#F5B800" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="7.5" cy="13.5" r="1.5" fill="#F5B800"/>
+            <circle cx="16.5" cy="13.5" r="1.5" fill="#F5B800"/>
+          </svg>
+          <span class="service-badge">AROUND METTUR</span>
+        </div>
+        <h3 class="service-card-title">PASSENGER AUTO</h3>
+        <p class="service-card-desc">Safe, dependable rides around Mettur and surrounding areas, with courteous, trusted service.</p>
+      </div>
+    </div>
+
+    <!-- Contact CTA with Gold Pill Call Button -->
+    <div id="services-contact-wrap" class="services-contact-wrap">
+      <p class="services-contact-lead">FOR ANY QUERIES, CONTACT US</p>
+      <a href="tel:+919865066875" class="services-call-btn" id="services-call-btn">
+        <svg class="services-phone-icon" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2a1 1 0 011.01-.24c1.12.37 2.33.57 3.58.57a1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.5a1 1 0 011 1c0 1.25.2 2.46.57 3.58a1 1 0 01-.24 1.01l-2.21 2.2z"/>
+        </svg>
+        <span>Call now: 98650 66875</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Virtual Scroll Track (600vh) -->
+  <div id="scroll-track"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

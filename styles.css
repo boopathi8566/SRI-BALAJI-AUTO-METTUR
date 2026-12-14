@@ -1,0 +1,1329 @@
+:root {
+  /* Road Perspective Tilt for Bridge Text Overlay (Tune angle here) */
+  --road-perspective: 900px;
+  --road-tilt-x: 28deg;
+  --road-tilt-z: -4deg;
+
+  /* Sunrise cut height: sits at roof line of vehicles (52vh on desktop) */
+  --sunrise-cut: 52vh;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  background-color: #000000;
+  width: 100%;
+  height: 100%;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  min-height: 100%;
+  background-color: #000000;
+  overflow-x: hidden;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
+  font-family: 'Barlow Condensed', sans-serif;
+}
+
+/* ===================================================
+   1. Canvas Sequence Layer (z-index: 1)
+   =================================================== */
+#sequence-canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+  image-rendering: -webkit-optimize-contrast;
+  image-rendering: crisp-edges;
+}
+
+/* ===================================================
+   2. Scroll Down Hint (Initial Clouds Scene)
+   =================================================== */
+.scroll-hint {
+  position: fixed;
+  bottom: clamp(1.5rem, 5vh, 3.5rem);
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 20;
+  opacity: 1;
+  transition: opacity 0.25s ease-out;
+  user-select: none;
+}
+
+.scroll-hint-text {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-size: clamp(0.95rem, 1.2vw, 1.25rem);
+  color: #FFFFFF;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85), 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.scroll-hint-chevron {
+  width: 22px;
+  height: 22px;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85));
+  animation: chevron-bounce 2s infinite ease-in-out;
+}
+
+@keyframes chevron-bounce {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(6px);
+  }
+}
+
+/* ===================================================
+   3. Text Overlay Layer (z-index: 10)
+   =================================================== */
+#hero-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+/* Title Container: Upper Sky Area, Moved Higher to Clear Golden Dome */
+#hero-title-container {
+  position: absolute;
+  top: clamp(0.5rem, 1.8vh, 1.8rem);
+  left: 0;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  padding: 0 4vw;
+}
+
+/* Luminous Sun Glow behind Title: Reduced by 35% so the blue sky stays blue */
+.hero-title-sun-glow {
+  position: absolute;
+  width: clamp(380px, 68vw, 1100px);
+  height: clamp(120px, 24vh, 260px);
+  background: radial-gradient(
+    ellipse at 50% 50%,
+    rgba(255, 245, 190, 0.55) 0%,
+    rgba(245, 176, 20, 0.25) 35%,
+    rgba(245, 176, 20, 0) 70%
+  );
+  filter: blur(28px);
+  pointer-events: none;
+  z-index: -1;
+  opacity: 0;
+  will-change: opacity, transform;
+}
+
+/* Main Title: ~12% Smaller so Dome & Statue Remain Clearly Visible */
+#hero-title {
+  font-family: 'Anton', Impact, 'Arial Black', sans-serif;
+  font-style: italic;
+  font-size: clamp(2.6rem, 7.7vw, 8.6rem);
+  letter-spacing: 0.04em;
+  line-height: 0.88;
+  text-transform: uppercase;
+  white-space: nowrap;
+  user-select: none;
+  text-align: center;
+  display: block;
+  
+  /* Glossy yellow gradient */
+  background: linear-gradient(
+    180deg,
+    #FFFFFF 0%,
+    #FFFFFF 14%,
+    #FFF6DD 28%,
+    #F9D876 52%,
+    #EDA81D 76%,
+    #C87600 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  
+  /* Crisp 3D shadow and controlled yellow glow */
+  filter: drop-shadow(0 4px 0px rgba(50, 25, 0, 0.95))
+          drop-shadow(0 8px 18px rgba(0, 0, 0, 0.9))
+          drop-shadow(0 0 calc(12px + 14px * var(--sun-glow, 0)) rgba(245, 176, 20, calc(0.2 + 0.42 * var(--sun-glow, 0))));
+  
+  /* Initial state: rises like a sun from below (+70vh, scale 0.85, opacity 0) */
+  opacity: 0;
+  transform: translateY(70vh) scale(0.85) skewX(-8deg);
+  will-change: transform, opacity, filter;
+}
+
+/* Soft Dark Gradient Scrim behind Bottom-Right Block */
+.bottom-right-scrim {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: clamp(340px, 45vw, 620px);
+  height: clamp(280px, 48vh, 500px);
+  background: radial-gradient(
+    ellipse at bottom right,
+    rgba(0, 0, 0, 0.78) 0%,
+    rgba(0, 0, 0, 0.45) 45%,
+    rgba(0, 0, 0, 0) 75%
+  );
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* Bottom-Right Destination & Departure Block (Clear of truck and Gandhi statue) */
+.hero-bottom-right-block {
+  position: absolute;
+  right: clamp(1.2rem, 4.8vw, 5.5rem);
+  bottom: clamp(1.8rem, 8.5vh, 6.5rem);
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  max-width: clamp(280px, 36vw, 480px);
+  opacity: 0;
+  transform: translateY(30px);
+  will-change: transform, opacity;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-style: italic;
+  text-align: right;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+/* Destination Headline */
+.dest-headline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  line-height: 1.0;
+  width: 100%;
+}
+
+.dest-line-white {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(1.5rem, 2.7vw, 3.2rem);
+  color: #FFFFFF;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 4px 15px rgba(0, 0, 0, 0.9);
+  line-height: 1.02;
+}
+
+.dest-line-yellow {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(2.8rem, 5.2vw, 5.8rem);
+  color: #F6CE0B;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 0 25px rgba(246, 206, 11, 0.6), 0 4px 15px rgba(0, 0, 0, 0.9);
+  line-height: 1.02;
+}
+
+/* Slanted Yellow Accent Stroke Above Clock Line */
+.stroke-top {
+  width: 78%;
+  max-width: 250px;
+  height: auto;
+  margin-top: 4px;
+  margin-bottom: 2px;
+  margin-left: auto;
+  display: block;
+  filter: drop-shadow(0 2px 6px rgba(246, 206, 11, 0.45));
+}
+
+/* Departure Row with Yellow Clock Icon + AT 6:00 AM */
+.departure-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(8px, 0.8vw, 12px);
+  margin: 2px 0;
+  width: 100%;
+}
+
+.clock-icon {
+  width: clamp(24px, 2.3vw, 36px);
+  height: clamp(24px, 2.3vw, 36px);
+  filter: drop-shadow(0 2px 10px rgba(246, 206, 11, 0.5));
+  flex-shrink: 0;
+}
+
+.departure-text {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(1.3rem, 2.3vw, 2.5rem);
+  color: #FFFFFF;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-shadow: 0 4px 15px rgba(0, 0, 0, 0.9);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.departure-time-gold {
+  color: #F6CE0B;
+  font-weight: 800;
+  font-style: italic;
+  text-shadow: 0 0 20px rgba(246, 206, 11, 0.65), 0 2px 10px rgba(0, 0, 0, 0.9);
+}
+
+/* Slanted Yellow Accent Swoosh Below Clock Line */
+.stroke-bot {
+  width: 90%;
+  max-width: 300px;
+  height: auto;
+  margin: 3px 0 8px;
+  margin-left: auto;
+  display: block;
+  filter: drop-shadow(0 2px 8px rgba(246, 206, 11, 0.5));
+}
+
+/* Tagline with Thin Yellow Underline */
+.tagline-container {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  opacity: 0;
+  transform: translateY(15px);
+  will-change: transform, opacity;
+  width: 100%;
+}
+
+.tagline-text {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  font-size: clamp(0.72rem, 1.05vw, 1.15rem);
+  color: rgba(255, 255, 255, 0.95);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  margin-bottom: 4px;
+  white-space: nowrap;
+}
+
+.tagline-underline {
+  width: 82%;
+  max-width: 260px;
+  height: 2px;
+  margin-left: auto;
+  background: linear-gradient(270deg, #F6CE0B 0%, #F5A813 75%, transparent 100%);
+  filter: drop-shadow(0 1px 4px rgba(246, 206, 11, 0.45));
+}
+
+/* ===================================================
+   SECTION 2: Bridge Text Overlay Layer (z-index: 10)
+   =================================================== */
+#bridge-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: 10;
+  overflow: visible;
+  visibility: hidden;
+}
+
+/* ---------------------------------------------------
+   TEXT 1: Bridge Travel with Truck (Frames 112 to 150)
+   --------------------------------------------------- */
+/* "ON TIME": Left of truck front, right-aligned, tilted on road surface at 86% height */
+.bridge-ontime-block {
+  position: absolute;
+  top: 86vh;
+  left: clamp(1rem, 3.5vw, 4.5rem);
+  width: clamp(200px, 28vw, 380px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  opacity: 0;
+  transform: perspective(var(--road-perspective, 900px)) rotateX(var(--road-tilt-x, 28deg)) rotateZ(var(--road-tilt-z, -4deg)) translateY(-50%) translateX(40px);
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+  pointer-events: none;
+  user-select: none;
+  overflow: visible;
+}
+
+/* "DAILY DUTY": Right of truck back, left-aligned, tilted on road surface at 86% height */
+.bridge-dailyduty-block {
+  position: absolute;
+  top: 86vh;
+  right: clamp(1rem, 3.5vw, 4.5rem);
+  width: clamp(200px, 28vw, 380px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  opacity: 0;
+  transform: perspective(var(--road-perspective, 900px)) rotateX(var(--road-tilt-x, 28deg)) rotateZ(var(--road-tilt-z, -4deg)) translateY(-50%) translateX(40px);
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+  pointer-events: none;
+  user-select: none;
+  overflow: visible;
+}
+
+/* ONE SHARED CSS CLASS FOR "ON TIME" AND "DAILY DUTY": BRIGHT GOLDEN YELLOW */
+.bridge-label-title {
+  display: inline-block;
+  padding: 0 0.15em;
+  margin-left: -0.15em;
+  margin-right: -0.15em;
+  overflow: visible;
+  line-height: 1.1;
+  font-family: 'Anton', Impact, 'Arial Black', sans-serif;
+  font-style: italic;
+  font-size: clamp(2.4rem, 5.5vw, 6rem);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+
+  /* Bright golden yellow gradient matching hero title & big 25 */
+  background: linear-gradient(to bottom, #FFFFFF 0%, #FFE98A 30%, #F5B800 65%, #E8860C 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+
+  /* No text-shadow (prevents gradient darkening through transparent fill) */
+  text-shadow: none;
+
+  /* Clean drop-shadow and soft yellow glow matching the hero title */
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.45))
+          drop-shadow(0 0 18px rgba(255, 190, 0, 0.35));
+}
+
+/* Identical golden yellow underline stroke under both labels */
+.bridge-stroke-gold {
+  width: 85%;
+  max-width: 220px;
+  height: auto;
+  margin-top: 4px;
+  display: block;
+  overflow: visible;
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.45)) drop-shadow(0 0 12px rgba(255, 190, 0, 0.35));
+}
+
+/* ---------------------------------------------------
+   TEXT 2: Experience & Trust (Frames 150 to 180)
+   --------------------------------------------------- */
+.bridge-left-scrim {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: clamp(550px, 75vw, 1300px);
+  height: 100vh;
+  height: 100dvh;
+  background: radial-gradient(
+    ellipse at top left,
+    rgba(0, 0, 0, 0.88) 0%,
+    rgba(0, 0, 0, 0.65) 45%,
+    rgba(0, 0, 0, 0.25) 75%,
+    rgba(0, 0, 0, 0) 95%
+  );
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  will-change: opacity;
+}
+
+/* Positioned at Top-Left, starting ~4vh from top */
+.bridge-experience-block {
+  position: absolute;
+  left: clamp(1.5rem, 5vw, 6.5rem);
+  top: clamp(1.5rem, 4vh, 3.5rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  z-index: 2;
+  pointer-events: none;
+  user-select: none;
+  opacity: 0;
+  overflow: visible;
+  transform: translateY(30px);
+  will-change: transform, opacity;
+}
+
+/* Massive "25" with golden glow & anti-clipping protection */
+.bridge-exp-number {
+  display: inline-block;
+  padding: 0.1em 0.3em 0 0.1em;
+  margin-left: -0.1em;
+  margin-right: -0.3em;
+  line-height: 1.05;
+  overflow: visible;
+  font-family: 'Anton', Impact, 'Arial Black', sans-serif;
+  font-style: italic;
+  font-size: clamp(10rem, 50vh, 28rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  user-select: none;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+
+  /* Glossy yellow gradient #FFE45C to #F5B800 */
+  background: linear-gradient(
+    180deg,
+    #FFFFFF 0%,
+    #FFF8DF 15%,
+    #FFE45C 40%,
+    #F5B800 75%,
+    #D07800 100%
+  );
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  /* Soft golden glow */
+  filter: drop-shadow(0 6px 0px rgba(50, 25, 0, 0.95))
+          drop-shadow(0 16px 36px rgba(0, 0, 0, 0.9))
+          drop-shadow(0 0 50px rgba(245, 184, 0, 0.65));
+}
+
+/* Scaled up "YEARS OF EXPERIENCE" proportionally (~35% of number size) */
+.bridge-exp-label {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(3.5rem, 17.5vh, 9.8rem);
+  line-height: 0.90;
+  letter-spacing: 0.03em;
+  color: #FFFFFF;
+  text-transform: uppercase;
+  text-shadow: 0 4px 22px rgba(0, 0, 0, 0.95);
+  margin-top: -0.05em;
+  overflow: visible;
+}
+
+.bridge-exp-line {
+  display: block;
+  white-space: nowrap;
+}
+
+.bridge-exp-tagline-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin-top: clamp(10px, 1.8vh, 22px);
+  overflow: visible;
+}
+
+.bridge-exp-tagline {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  font-size: clamp(1rem, 2vw, 2rem);
+  color: rgba(255, 255, 255, 0.95);
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.95);
+  margin-bottom: 6px;
+}
+
+.bridge-exp-underline {
+  width: 100%;
+  max-width: 280px;
+  height: 3px;
+  background: linear-gradient(90deg, #FFE45C 0%, #F5B800 70%, transparent 100%);
+  filter: drop-shadow(0 1px 6px rgba(245, 184, 0, 0.5));
+}
+
+/* ===================================================
+   3C. Section 3: Mecheri Text Overlay (z-index: 10)
+   Frames: 190 to 256
+   =================================================== */
+.mecheri-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  pointer-events: none;
+  z-index: 10;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.mecheri-left-scrim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(340px, 48vw, 750px);
+  height: 100vh;
+  background: radial-gradient(
+    ellipse at 20% 55%,
+    rgba(0, 0, 0, 0.88) 0%,
+    rgba(0, 0, 0, 0.65) 45%,
+    rgba(0, 0, 0, 0) 80%
+  );
+  pointer-events: none;
+  opacity: 0;
+  will-change: opacity;
+}
+
+.mecheri-block {
+  position: absolute;
+  top: clamp(38vh, 48vh, 55vh);
+  left: clamp(2rem, 6vw, 7rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  z-index: 10;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(30px);
+  will-change: transform, opacity;
+}
+
+.mecheri-status-label {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(1.4rem, 2.6vw, 2.8rem);
+  color: #FFFFFF;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  line-height: 1.0;
+  margin-bottom: clamp(6px, 1vh, 12px);
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95), 0 4px 20px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+
+.mecheri-time-row {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 20px);
+  margin-bottom: clamp(8px, 1.2vh, 16px);
+  overflow: visible;
+}
+
+.mecheri-clock-icon {
+  width: clamp(36px, 5.2vw, 64px);
+  height: clamp(36px, 5.2vw, 64px);
+  flex-shrink: 0;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 16px rgba(245, 184, 0, 0.5));
+}
+
+.mecheri-time-text {
+  font-family: 'Anton', sans-serif;
+  font-style: italic;
+  font-size: clamp(3.8rem, 8.5vw, 9rem);
+  line-height: 1.05;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  display: inline-block;
+  padding: 0 0.15em;
+  margin: 0 -0.15em;
+  overflow: visible;
+
+  /* Identical bright cream-white to rich golden orange gradient */
+  background: linear-gradient(
+    180deg,
+    #FFFFFF 0%,
+    #FFF8DF 15%,
+    #FFE45C 40%,
+    #F5B800 75%,
+    #D07800 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+
+  /* Filter drop-shadow instead of text-shadow */
+  filter: drop-shadow(0 5px 0px rgba(50, 25, 0, 0.95))
+          drop-shadow(0 14px 32px rgba(0, 0, 0, 0.9))
+          drop-shadow(0 0 45px rgba(245, 184, 0, 0.6));
+  text-shadow: none;
+}
+
+.mecheri-goods-row {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  opacity: 0;
+  transform: translateY(20px);
+  will-change: transform, opacity;
+  overflow: visible;
+}
+
+.mecheri-goods-content {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(8px, 1vw, 14px);
+}
+
+.mecheri-check-icon {
+  width: clamp(22px, 2.5vw, 34px);
+  height: clamp(22px, 2.5vw, 34px);
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 10px rgba(245, 184, 0, 0.5));
+}
+
+.mecheri-goods-text {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(1.2rem, 2.2vw, 2.4rem);
+  color: #FFFFFF;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.95), 0 4px 22px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+}
+
+.mecheri-underline {
+  width: 100%;
+  max-width: 320px;
+  height: 3px;
+  background: linear-gradient(90deg, #FFE45C 0%, #F5B800 70%, transparent 100%);
+  filter: drop-shadow(0 1px 6px rgba(245, 184, 0, 0.5));
+  margin-top: clamp(4px, 0.8vh, 8px);
+}
+
+/* ===================================================
+   3D. Section 4: Our Services & Contact Overlay Layer
+   Frames: 258 to 299
+   =================================================== */
+/* Fixed Sunrise Window: cuts anything below --sunrise-cut (roof line of vehicles) */
+.services-sunrise-window {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  width: 100vw;
+  height: var(--sunrise-cut, 52vh);
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 10;
+  visibility: hidden;
+}
+
+/* Soft golden radial sun glow centered horizontally behind title */
+.services-sun-glow {
+  position: absolute;
+  top: clamp(4%, 13vh, 23vh);
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(340px, 75vw, 1100px);
+  height: clamp(200px, 42vh, 550px);
+  background: radial-gradient(
+    ellipse at center,
+    rgba(255, 190, 0, 0.45) 0%,
+    rgba(245, 168, 19, 0.25) 42%,
+    rgba(232, 134, 12, 0.08) 68%,
+    transparent 80%
+  );
+  filter: blur(24px);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Centering wrap for the massive title: moved up ~9vh so bottom clears vehicle roofs */
+.services-title-wrap {
+  position: absolute;
+  top: clamp(0.5rem, 7vh, 15vh);
+  left: 0;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Massive OUR SERVICES title: exactly matches hero title and '25' gold style */
+.services-title {
+  font-family: 'Anton', sans-serif;
+  font-style: italic;
+  font-size: clamp(3.5rem, 13.5vw, 17rem);
+  line-height: 1.0;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  user-select: none;
+  text-align: center;
+  max-width: 95vw;
+  width: auto;
+
+  /* Italic clipping prevention */
+  display: inline-block;
+  padding: 0 0.18em;
+  margin: 0 -0.18em;
+  overflow: visible;
+
+  /* Rich golden yellow gradient #FFE45C to #F5B800 */
+  background: linear-gradient(
+    180deg,
+    #FFFFFF 0%,
+    #FFF8DF 15%,
+    #FFE45C 40%,
+    #F5B800 75%,
+    #D07800 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+
+  /* Multi-tier golden drop-shadow glow - strictly NO text-shadow */
+  filter: drop-shadow(0 6px 0px rgba(50, 25, 0, 0.95))
+          drop-shadow(0 16px 36px rgba(0, 0, 0, 0.9))
+          drop-shadow(0 0 50px rgba(245, 184, 0, 0.65));
+  text-shadow: none;
+}
+
+.services-title-word {
+  display: inline-block;
+}
+
+/* Bottom Overlay: Two Service Cards + Contact Call Button */
+.services-bottom-overlay {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100vw;
+  pointer-events: none;
+  z-index: 15;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(25px);
+  will-change: transform, opacity;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(12px, 2vh, 22px);
+  padding: clamp(1rem, 2vh, 2rem) clamp(1rem, 3vw, 2.5rem) clamp(1.2rem, 3vh, 2.8rem);
+  background: linear-gradient(
+    to top,
+    rgba(0, 0, 0, 0.92) 0%,
+    rgba(0, 0, 0, 0.72) 65%,
+    transparent 100%
+  );
+}
+
+.services-cards-grid {
+  display: flex;
+  justify-content: center;
+  gap: clamp(12px, 2vw, 28px);
+  width: 100%;
+  max-width: 960px;
+}
+
+.service-card {
+  flex: 1;
+  max-width: 440px;
+  background: rgba(14, 14, 14, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(245, 184, 0, 0.28);
+  border-radius: 12px;
+  padding: clamp(12px, 1.8vh, 18px) clamp(14px, 2vw, 22px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 230, 100, 0.15);
+}
+
+.service-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.service-icon {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 2px 6px rgba(245, 184, 0, 0.5));
+}
+
+.service-badge {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  color: #F5B800;
+  background: rgba(245, 184, 0, 0.15);
+  padding: 3px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(245, 184, 0, 0.3);
+}
+
+.service-card-title {
+  font-family: 'Anton', sans-serif;
+  font-style: italic;
+  font-size: clamp(1.25rem, 2.2vw, 1.7rem);
+  letter-spacing: 0.04em;
+  color: #FFFFFF;
+  line-height: 1.1;
+  margin-bottom: 4px;
+}
+
+.service-card-desc {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-size: clamp(0.88rem, 1.1vw, 1.05rem);
+  color: rgba(255, 255, 255, 0.85);
+  line-height: 1.25;
+}
+
+/* Contact Details: Call Button */
+.services-contact-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+}
+
+.services-contact-lead {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(0.92rem, 1.4vw, 1.25rem);
+  color: rgba(255, 255, 255, 0.95);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
+}
+
+.services-call-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: clamp(12px, 1.6vh, 16px) clamp(26px, 3.5vw, 42px);
+  min-height: 50px;
+  border-radius: 9999px;
+  text-decoration: none;
+  background: linear-gradient(135deg, #FFE45C 0%, #F5B800 55%, #E8860C 100%);
+  box-shadow: 0 4px 20px rgba(245, 184, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.7);
+  pointer-events: auto;
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.2, 0, 0, 1), box-shadow 0.2s ease, filter 0.2s ease;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.services-call-btn:hover {
+  transform: translateY(-2px) scale(1.02);
+  box-shadow: 0 6px 26px rgba(245, 184, 0, 0.65), 0 3px 10px rgba(0, 0, 0, 0.8);
+  filter: brightness(1.06);
+}
+
+.services-call-btn:active {
+  transform: translateY(1px) scale(0.98);
+}
+
+.services-phone-icon {
+  width: 22px;
+  height: 22px;
+  fill: #140900;
+  flex-shrink: 0;
+}
+
+.services-call-btn span {
+  font-family: 'Barlow Condensed', sans-serif;
+  font-weight: 800;
+  font-style: italic;
+  font-size: clamp(1.2rem, 2vw, 1.65rem);
+  color: #140900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.0;
+}
+
+/* ===================================================
+   4. Virtual Scroll Track (600vh) & Scrollbar
+   =================================================== */
+#scroll-track {
+  width: 100%;
+  height: 600vh;
+  pointer-events: none;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #000000;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #444444;
+}
+
+/* ===================================================
+   5. Responsive Adjustments for Mobile (Portrait)
+   =================================================== */
+@media (max-width: 768px), (max-width: 1024px) and (pointer: coarse) {
+  /* Canvas uses 100svh on mobile to eliminate address bar movement jumps */
+  #sequence-canvas {
+    height: 100svh;
+  }
+
+  /* Mobile virtual scroll track: 1000vh for smooth, fine-grained swipe scrubbing */
+  #scroll-track {
+    height: 1000vh;
+  }
+
+  /* 6. Lighter Effects on Mobile */
+  /* Remove filter: drop-shadow() glows from big gold texts, preserve golden gradient fill */
+  #hero-title,
+  .bridge-label-title,
+  .bridge-exp-number,
+  .mecheri-time-text,
+  .services-title {
+    filter: none !important;
+    text-shadow: none !important;
+  }
+
+  /* Remove heavy blur filter from sun glows on mobile GPU */
+  .hero-title-sun-glow,
+  .services-sun-glow {
+    filter: none !important;
+  }
+
+  /* Add will-change: transform, opacity to animated overlay elements */
+  #hero-title,
+  .hero-bottom-right-block,
+  .tagline-container,
+  .hero-title-sun-glow,
+  .bottom-right-scrim,
+  .bridge-ontime-block,
+  .bridge-dailyduty-block,
+  .bridge-experience-block,
+  .bridge-left-scrim,
+  .mecheri-block,
+  .mecheri-goods-row,
+  .mecheri-left-scrim,
+  .services-title-wrap,
+  .services-sun-glow,
+  .services-bottom-overlay {
+    will-change: transform, opacity;
+  }
+
+  /* Disable expensive backdrop-filter on mobile */
+  .service-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: rgba(14, 14, 14, 0.92);
+  }
+
+  #hero-title-container {
+    top: clamp(0.5rem, 1.5vh, 1.5rem);
+    padding: 0 3vw;
+  }
+
+  #hero-title {
+    font-size: clamp(2rem, 7.5vw, 3.8rem);
+    letter-spacing: 0.02em;
+    line-height: 0.92;
+    white-space: normal; /* Fits on 1 or 2 lines without overflowing */
+    text-align: center;
+    max-width: 94vw;
+    transform: translateY(70vh) scale(0.85) skewX(-6deg);
+  }
+
+  .hero-bottom-right-block {
+    right: 1rem;
+    left: auto;
+    bottom: clamp(1rem, 4vh, 2.8rem);
+    max-width: clamp(260px, 86vw, 360px);
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .dest-headline {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .dest-line-white {
+    font-size: clamp(1.05rem, 3.8vw, 1.6rem);
+  }
+
+  .dest-line-yellow {
+    font-size: clamp(2rem, 7vw, 3rem);
+  }
+
+  .clock-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .departure-text {
+    font-size: clamp(0.95rem, 3.4vw, 1.35rem);
+  }
+
+  .stroke-top {
+    width: 80%;
+    max-width: 180px;
+    margin-left: auto;
+  }
+
+  .stroke-bot {
+    width: 90%;
+    max-width: 210px;
+    margin: 2px 0 6px;
+    margin-left: auto;
+  }
+
+  .tagline-container {
+    align-items: flex-end;
+    text-align: right;
+  }
+
+  .tagline-text {
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+  }
+
+  .tagline-underline {
+    width: 85%;
+    max-width: 190px;
+    margin-left: auto;
+  }
+
+  .bottom-right-scrim {
+    width: 100vw;
+    height: 55vh;
+  }
+
+  /* Section 2 Bridge Mobile Adjustments */
+  .bridge-ontime-block {
+    top: clamp(86vh, 88vh, 90vh);
+    left: 0.5rem;
+    width: auto;
+    max-width: 48vw;
+  }
+  .bridge-dailyduty-block {
+    top: clamp(86vh, 88vh, 90vh);
+    right: 0.5rem;
+    width: auto;
+    max-width: 48vw;
+  }
+  .bridge-label-title {
+    font-size: clamp(1.8rem, 9vw, 3rem);
+    line-height: 1.0;
+    white-space: nowrap;
+  }
+  .bridge-stroke-gold {
+    width: 80%;
+    max-width: 140px;
+  }
+
+  .bridge-left-scrim {
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(
+      ellipse at top left,
+      rgba(0, 0, 0, 0.92) 0%,
+      rgba(0, 0, 0, 0.75) 50%,
+      rgba(0, 0, 0, 0) 90%
+    );
+  }
+  .bridge-experience-block {
+    top: clamp(1rem, 3vh, 2rem);
+    left: 1rem;
+    max-width: 90vw;
+    overflow: visible;
+  }
+  .bridge-exp-number {
+    font-size: clamp(6.5rem, 26vw, 12rem);
+    padding: 0.1em 0.25em 0 0.05em;
+    line-height: 1.0;
+  }
+  .bridge-exp-label {
+    font-size: clamp(1.8rem, 7.5vw, 3.4rem);
+    line-height: 0.95;
+  }
+  .bridge-exp-line {
+    white-space: normal;
+  }
+  .bridge-exp-tagline {
+    font-size: 0.82rem;
+    letter-spacing: 0.16em;
+  }
+  .bridge-exp-underline {
+    max-width: 160px;
+    height: 2px;
+  }
+
+  /* Section 3 Mecheri Mobile Adjustments */
+  .mecheri-block {
+    top: clamp(62vh, 66vh, 74vh);
+    left: 1.2rem;
+    max-width: 90vw;
+  }
+  .mecheri-left-scrim {
+    display: none;
+  }
+  .mecheri-status-label {
+    font-size: clamp(1.1rem, 4.2vw, 1.6rem);
+  }
+  .mecheri-clock-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .mecheri-time-text {
+    font-size: clamp(2.6rem, 14vw, 4rem);
+    line-height: 1.0;
+  }
+  .mecheri-goods-text {
+    font-size: clamp(0.95rem, 3.8vw, 1.35rem);
+    white-space: normal;
+  }
+  .mecheri-underline {
+    max-width: 200px;
+    height: 2px;
+  }
+
+  /* Section 4 Services Mobile Adjustments */
+  :root {
+    --sunrise-cut: 52vh;
+  }
+  .services-sunrise-window {
+    height: var(--sunrise-cut, 52vh);
+  }
+  .services-title-wrap {
+    top: clamp(0.5rem, 4vh, 8vh);
+  }
+  .services-sun-glow {
+    top: clamp(2%, 7vh, 11vh);
+  }
+  .services-title {
+    font-size: clamp(2.8rem, 16vw, 4.8rem);
+    white-space: normal;
+    line-height: 0.90;
+    max-width: 94vw;
+    text-align: center;
+  }
+  .services-title-word {
+    display: block;
+    margin: 0 auto;
+  }
+  .services-bottom-overlay {
+    padding: 0.4rem 0.8rem clamp(0.6rem, 1.5vh, 1.2rem);
+    gap: 5px;
+    background: none;
+  }
+  .services-cards-grid {
+    flex-direction: column;
+    gap: 5px;
+    max-width: 94vw;
+  }
+  .service-card {
+    max-width: 100%;
+    padding: 6px 10px;
+  }
+  .service-card-header {
+    gap: 6px;
+    margin-bottom: 2px;
+  }
+  .service-icon {
+    width: 16px;
+    height: 16px;
+  }
+  .service-badge {
+    font-size: 0.62rem;
+    padding: 1px 6px;
+  }
+  .service-card-title {
+    font-size: 0.98rem;
+    margin-bottom: 1px;
+  }
+  .service-card-desc {
+    font-size: 0.74rem;
+    line-height: 1.15;
+  }
+  .services-contact-lead {
+    font-size: 0.78rem;
+    margin-top: 2px;
+  }
+  .services-call-btn {
+    padding: 6px 20px;
+    min-height: 40px;
+  }
+  .services-call-btn span {
+    font-size: 1.0rem;
+  }
+}
+
+/* ===================================================
+   6. Accessibility: Respect prefers-reduced-motion
+   =================================================== */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-hint-chevron {
+    animation: none !important;
+  }
+
+  #hero-title,
+  .hero-bottom-right-block,
+  .tagline-container,
+  .hero-title-sun-glow,
+  .bottom-right-scrim,
+  .bridge-ontime-block,
+  .bridge-dailyduty-block,
+  .bridge-experience-block,
+  .bridge-left-scrim,
+  .mecheri-block,
+  .mecheri-goods-row,
+  .mecheri-left-scrim,
+  .services-title-wrap,
+  .services-sun-glow,
+  .services-bottom-overlay {
+    transition: none !important;
+  }
+}
